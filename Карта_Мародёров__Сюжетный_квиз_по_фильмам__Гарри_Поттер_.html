@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Карта Мародёров: Сюжетный квиз по фильмам «Гарри Поттер»</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --parchment-bg: #f4ebd9;
+      --parchment-card: #fbf6eb;
+      --parchment-elevated: #efe3cb;
+      --ink: #241914;
+      --ink-muted: #5c4638;
+      --burgundy: #6e141a;
+      --burgundy-dark: #4d0c11;
+      --brass: #9c6b21;
+      --emerald: #174936;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #211512;
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(110, 20, 26, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(23, 73, 54, 0.28) 0%, transparent 50%),
+        repeating-linear-gradient(45deg, rgba(255, 248, 232, 0.015) 0px, rgba(255, 248, 232, 0.015) 2px, transparent 2px, transparent 10px);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-serif-hp {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .parchment-sheet {
+      background: linear-gradient(180deg, #fcf8ee 0%, #f3e7cf 100%);
+      border: 2px solid #b99352;
+      box-shadow:
+        0 0 0 4px rgba(156, 107, 33, 0.14),
+        0 24px 60px -15px rgba(0, 0, 0, 0.65);
+    }
+
+    .ink-divider {
+      border-color: rgba(110, 20, 26, 0.2);
+    }
+
+    .option-card {
+      background: #fffdf7;
+      border: 1.5px solid #d7c39c;
+      color: #241914;
+      transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--burgundy);
+      background: #f9efe0;
+      box-shadow: 0 6px 16px -6px rgba(110, 20, 26, 0.22);
+    }
+    .option-card:disabled {
+      cursor: default;
+    }
+
+    .btn-burgundy {
+      background: linear-gradient(135deg, #7c1820 0%, #540e13 100%);
+      color: #fdf6e7;
+      box-shadow: 0 8px 20px -6px rgba(110, 20, 26, 0.55);
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+    .btn-burgundy:hover {
+      filter: brightness(1.1);
+    }
+    .btn-burgundy:active {
+      transform: scale(0.99);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #2c1c18; }
+    ::-webkit-scrollbar-thumb { background: #9c6b21; border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-800/20 selection:text-stone-900">
+  <audio id="bgMusic" loop preload="auto" playsinline></audio>
+
+  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-amber-500/25">
+      <div class="flex items-center gap-3">
+        <!-- Wax Seal SVG -->
+        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-[#8c1d24] to-[#520c11] border-2 border-[#d4af37]/60 flex items-center justify-center shadow-lg shrink-0">
+          <svg viewBox="0 0 64 64" class="w-6 h-6 text-[#f5e3b8]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 10 L38 24 L53 26 L42 36 L45 51 L32 44 L19 51 L22 36 L11 26 L26 24 Z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif-hp text-2xl sm:text-3xl font-bold tracking-wide text-[#f7ebd2] leading-none">
+            Хроники Хогвартса
+          </h1>
+          <p class="text-xs text-amber-200/75 mt-1">Сюжетный тест по всем 8 фильмам • 40 вопросов</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="navQuizBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#f4ebd9] text-[#4d0c11] shadow transition">
+          Тест
+        </button>
+        <button id="navArchiveBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#33221d] text-[#eadbc0] border border-amber-500/30 hover:bg-[#432d26] transition">
+          Конспект сюжета (40)
+        </button>
+        <button id="muteBtn" type="button" title="Звуки эффектов" class="p-1.5 rounded-lg bg-[#33221d] border border-amber-500/30 text-[#f4ebd9] hover:bg-[#432d26] transition" aria-label="Переключить звук">
+          <span id="muteIcon" class="text-sm leading-none">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: START -->
+    <section id="viewStart" class="space-y-5">
+      <div class="parchment-sheet rounded-2xl p-6 sm:p-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6e141a]/10 border border-[#6e141a]/30 text-[#6e141a] text-xs font-semibold mb-4">
+          <span>📜</span>
+          <span>Чистый сюжет: кто, кого, зачем и как именно</span>
+        </div>
+
+        <h2 class="font-serif-hp text-3xl sm:text-4xl font-bold text-[#241914] leading-tight mb-3">
+          Помните ли вы, что на самом деле происходило в фильмах?
+        </h2>
+        <p class="text-sm sm:text-base text-[#4d392d] leading-relaxed mb-6">
+          Здесь нет вопросов про актёров, цвета платьев или цифры на поездах. Только <strong>жёсткий и честный экзамен по сюжету 8 фильмов</strong>: ключевые повороты, тайны, планы злодеев, способы спасения и причины событий.
+        </p>
+
+        <!-- Mode Selector -->
+        <div class="mb-6">
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#6e141a] mb-2.5">
+            Выберите формат прохождения
+          </label>
+          <div id="modeGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Film Filter & Timer -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 p-4 rounded-xl bg-[#eadcc1]/70 border border-[#c8ab77]">
+          <div>
+            <label for="filmFilterSelect" class="block text-xs font-semibold text-[#4d392d] mb-1.5">
+              Фильтр по части (для тренировки)
+            </label>
+            <select id="filmFilterSelect" class="w-full rounded-lg bg-[#fffdf7] border border-[#b99352] text-sm text-[#241914] px-3 py-2 focus:outline-none focus:border-[#6e141a]">
+              <option value="all">Все 8 фильмов (полный сюжет)</option>
+              <option value="1">1. Философский камень</option>
+              <option value="2">2. Тайная комната</option>
+              <option value="3">3. Узник Азкабана</option>
+              <option value="4">4. Кубок огня</option>
+              <option value="5">5. Орден Феникса</option>
+              <option value="6">6. Принц-полукровка</option>
+              <option value="7">7. Дары Смерти: Часть 1</option>
+              <option value="8">8. Дары Смерти: Часть 2</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col justify-between">
+            <span class="block text-xs font-semibold text-[#4d392d] mb-1.5">
+              Ограничение по времени
+            </span>
+            <button id="timerToggleBtn" type="button" class="flex items-center justify-between w-full rounded-lg bg-[#fffdf7] border border-[#b99352] px-3 py-2 text-sm text-[#241914] hover:border-[#6e141a] transition">
+              <span id="timerToggleLabel">Без таймера</span>
+              <span id="timerBadge" class="text-xs px-2 py-0.5 rounded bg-[#e5d4b3] text-[#4d392d] font-semibold">ВЫКЛ</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+          <div class="text-xs text-[#5c4638] space-y-1">
+            <div>🕯️ Подсказка <strong>«50/50»</strong>: доступна 2 раза за тест</div>
+            <div>⌨️ Клавиши: <kbd class="px-1.5 py-0.5 rounded bg-[#e5d4b3] text-[#241914] font-semibold">1–4</kbd> выбор, <kbd class="px-1.5 py-0.5 rounded bg-[#e5d4b3] text-[#241914] font-semibold">Enter</kbd> дальше</div>
+          </div>
+          <button id="startQuizBtn" type="button" class="btn-burgundy font-serif-hp px-8 py-3.5 rounded-xl font-bold text-lg tracking-wide">
+            Открыть Карту и начать
+          </button>
+        </div>
+      </div>
+
+      <div id="bestRecordBox" class="hidden rounded-xl bg-[#33221d]/90 border border-amber-500/30 px-4 py-3 flex items-center justify-between text-xs text-[#f4ebd9]">
+        <span>🏆 Лучший результат в полном сюжете: <strong id="bestRecordText" class="text-amber-300"></strong></span>
+        <button id="clearRecordBtn" type="button" class="text-amber-200/70 hover:text-amber-100 underline">Сбросить</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: QUIZ -->
+    <section id="viewQuiz" class="hidden space-y-4">
+      <div class="parchment-sheet rounded-xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="qProgressText" class="text-xs sm:text-sm font-bold text-[#6e141a]">Вопрос 1 из 40</span>
+            <span id="qFilmBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-[#174936]/12 border border-[#174936]/30 text-[#174936] font-semibold">Фильм 1</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="qStreakBadge" class="text-xs text-[#9c6b21] font-bold hidden">🔥 Серия: 0</span>
+            <span id="qScoreText" class="text-xs sm:text-sm font-bold text-[#174936]">Баллы: 0</span>
+          </div>
+        </div>
+
+        <div class="w-full h-2 bg-[#e2d2b3] rounded-full overflow-hidden">
+          <div id="qProgressBar" class="h-full bg-gradient-to-r from-[#8c1d24] to-[#c98b2c] transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div id="timerContainer" class="hidden mt-2.5 flex items-center gap-2.5">
+          <span class="text-xs text-[#6e141a] font-mono font-bold w-8" id="timerSeconds">30с</span>
+          <div class="flex-1 h-1.5 bg-[#e2d2b3] rounded-full overflow-hidden">
+            <div id="timerBar" class="h-full bg-[#174936] transition-all duration-200" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="parchment-sheet rounded-2xl p-5 sm:p-7">
+        <div class="flex items-start justify-between gap-3 mb-5">
+          <h3 id="qText" class="text-lg sm:text-xl font-bold text-[#241914] leading-snug">
+            Вопрос
+          </h3>
+          <button id="felixBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#9c6b21]/15 border border-[#9c6b21]/45 text-[#6e460e] text-xs font-bold hover:bg-[#9c6b21]/25 disabled:opacity-35 disabled:cursor-not-allowed transition">
+            <span>50/50</span>
+            <span id="felixCount" class="px-1.5 rounded bg-[#9c6b21]/25">2</span>
+          </button>
+        </div>
+
+        <div id="optionsContainer" class="space-y-2.5"></div>
+
+        <!-- Feedback -->
+        <div id="feedbackBox" class="hidden mt-5 rounded-xl p-4 border text-sm leading-relaxed">
+          <div class="font-bold mb-1.5" id="feedbackTitle"></div>
+          <div id="wrongRoastBanner" class="hidden mb-2.5 px-3 py-2 rounded-lg bg-[#6e141a] text-[#fdf6e7] text-xs sm:text-sm font-semibold shadow-sm"></div>
+          <p id="feedbackText" class="text-[#33231a]"></p>
+        </div>
+
+        <div class="mt-6 flex items-center justify-between gap-3">
+          <button id="quitQuizBtn" type="button" class="text-xs text-[#6e141a] hover:underline font-medium">
+            ← Вернуться в меню
+          </button>
+          <button id="nextQuestionBtn" type="button" class="hidden btn-burgundy font-serif-hp px-6 py-2.5 rounded-xl font-bold text-base">
+            Следующий вопрос →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RESULTS -->
+    <section id="viewResults" class="hidden space-y-5">
+      <div class="parchment-sheet rounded-2xl p-6 sm:p-8 text-center">
+        <div class="inline-block px-3 py-1 rounded-full bg-[#6e141a]/10 border border-[#6e141a]/30 text-[#6e141a] text-xs font-bold mb-3">
+          Итоги сюжетного экзамена
+        </div>
+        <h2 id="resultRankTitle" class="font-serif-hp text-3xl sm:text-4xl font-bold text-[#4d0c11] mb-3">
+          Результат
+        </h2>
+        <div class="max-w-xl mx-auto mb-6 rounded-xl bg-[#fffdf7] border border-[#c8ab77] px-4 py-3.5 shadow-sm">
+          <p id="resultRankDesc" class="text-sm sm:text-base text-[#241914] font-medium leading-relaxed"></p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mb-6">
+          <div class="rounded-xl bg-[#fffdf7] border border-[#d7c39c] p-3">
+            <div id="resScoreBig" class="font-serif-hp text-2xl sm:text-3xl font-bold text-[#6e141a]">0/0</div>
+            <div class="text-xs text-[#5c4638] mt-0.5">Верных ответов</div>
+          </div>
+          <div class="rounded-xl bg-[#fffdf7] border border-[#d7c39c] p-3">
+            <div id="resPercent" class="font-serif-hp text-2xl sm:text-3xl font-bold text-[#174936]">0%</div>
+            <div class="text-xs text-[#5c4638] mt-0.5">Точность</div>
+          </div>
+          <div class="rounded-xl bg-[#fffdf7] border border-[#d7c39c] p-3">
+            <div id="resMaxStreak" class="font-serif-hp text-2xl sm:text-3xl font-bold text-[#9c6b21]">0</div>
+            <div class="text-xs text-[#5c4638] mt-0.5">Макс. серия</div>
+          </div>
+        </div>
+
+        <div class="text-left max-w-2xl mx-auto mb-6">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-[#6e141a] mb-2.5">
+            Результаты по каждому фильму
+          </h4>
+          <div id="filmBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="retryQuizBtn" type="button" class="btn-burgundy font-serif-hp px-6 py-2.5 rounded-xl font-bold text-base">
+            Пройти заново
+          </button>
+          <button id="backToMenuBtn" type="button" class="px-5 py-2.5 rounded-xl border border-[#b99352] bg-[#fffdf7] text-[#241914] text-sm font-semibold hover:bg-[#efe3cb] transition">
+            В главное меню
+          </button>
+        </div>
+      </div>
+
+      <div class="parchment-sheet rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 class="font-serif-hp text-2xl font-bold text-[#241914]">Разбор ответов</h3>
+          <div class="flex items-center gap-2">
+            <button id="filterAllReviewBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-[#6e141a] text-[#fdf6e7]">
+              Все
+            </button>
+            <button id="filterWrongReviewBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-[#fffdf7] border border-[#c8ab77] text-[#4d392d] hover:border-[#6e141a]">
+              Только ошибки
+            </button>
+          </div>
+        </div>
+        <div id="reviewList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: ARCHIVE -->
+    <section id="viewArchive" class="hidden space-y-5">
+      <div class="parchment-sheet rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-serif-hp text-2xl sm:text-3xl font-bold text-[#241914]">
+              Конспект сюжета: 40 вопросов
+            </h2>
+            <p class="text-xs text-[#5c4638] mt-0.5">
+              Все сюжетные вопросы и разборы по 8 фильмам в одном месте.
+            </p>
+          </div>
+          <button id="toggleAllAnswersBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-[#6e141a] text-[#6e141a] hover:bg-[#6e141a]/10 transition">
+            Показать все ответы
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          <input id="archiveSearch" type="text" placeholder="Поиск по сюжету..." class="rounded-lg bg-[#fffdf7] border border-[#b99352] text-sm text-[#241914] px-3 py-2 focus:outline-none focus:border-[#6e141a]" />
+          <select id="archiveFilmFilter" class="rounded-lg bg-[#fffdf7] border border-[#b99352] text-sm text-[#241914] px-3 py-2 focus:outline-none focus:border-[#6e141a]">
+            <option value="all">Все 8 фильмов</option>
+            <option value="1">1. Философский камень</option>
+            <option value="2">2. Тайная комната</option>
+            <option value="3">3. Узник Азкабана</option>
+            <option value="4">4. Кубок огня</option>
+            <option value="5">5. Орден Феникса</option>
+            <option value="6">6. Принц-полукровка</option>
+            <option value="7">7. Дары Смерти: Часть 1</option>
+            <option value="8">8. Дары Смерти: Часть 2</option>
+          </select>
+        </div>
+
+        <div id="archiveList" class="space-y-3"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. iOS SILENT MODE BYPASS + BACKGROUND MUSIC (garry.mp3)
+    // =========================================================
+    if ('audioSession' in navigator) {
+      navigator.audioSession.type = 'playback';
+    }
+
+    function startBgMusic() {
+      const music = document.getElementById('bgMusic');
+      if (!music) return;
+      if (!music.getAttribute('src')) music.setAttribute('src', 'garry.mp3');
+      music.volume = 0.35;
+      music.play().catch(() => {});
+    }
+
+    document.addEventListener('touchstart', startBgMusic, { once: true });
+    document.addEventListener('click', startBgMusic, { once: true });
+
+    // =========================================================
+    // 2. DATA: 40 HARD PLOT-ONLY QUESTIONS (8 MOVIES)
+    // =========================================================
+    const FILM_LABELS = {
+      '1': 'Фильм 1: Философский камень',
+      '2': 'Фильм 2: Тайная комната',
+      '3': 'Фильм 3: Узник Азкабана',
+      '4': 'Фильм 4: Кубок огня',
+      '5': 'Фильм 5: Орден Феникса',
+      '6': 'Фильм 6: Принц-полукровка',
+      '7': 'Фильм 7: Дары Смерти — Ч. 1',
+      '8': 'Фильм 8: Дары Смерти — Ч. 2'
+    };
+
+    const WRONG_ROASTS = [
+      'Кринж! Ты вообще смотрел Гарри Поттера или только мемы листал?',
+      'Ну ты и лох… Это же базовый сюжет, как можно было промахнуться?!',
+      'Полный кринж! Похоже, ты уснул на середине фильма и додумывал сюжет сам.',
+      'Ой, лол, кринж недели! Признавайся, ты вообще ни одного фильма не смотрел?',
+      'Мда, лох… Даже Дадли Дурсль лучше знает, что происходило в этом фильме!',
+      'Дичайший кринж! Закрой вкладку и иди пересматривать Гарри Поттера с первой части.',
+      'Ты серьёзно?! Такой промах — просто кринж. Снейп бы тебе влепил ноль без шансов.',
+      'Кринж-тревога! Кажется, ты перепутал Гарри Поттера со «Шреком».',
+      'Лох по сюжету! Это буквально ключевая сцена фильма, а ты умудрился не угадать.',
+      'Ну это фиаско и кринж… Скорее всего, ты просто тыкаешь наугад!'
+    ];
+
+    const QUESTIONS = [
+      // --- ФИЛЬМ 1: ФИЛОСОФСКИЙ КАМЕНЬ (5) ---
+      {
+        id: 1,
+        film: '1',
+        question: 'Когда дядя Вернон заколачивает щель для писем на двери, как именно письма из Хогвартса всё равно прорываются в дом Дурслей?',
+        options: [
+          'Вылетают тысячами прямо из камина (дымохода) в воскресенье',
+          'Пробивают окно на кухне вместе со стаей сов',
+          'Появляются внутри яиц и молока на завтраке',
+          'Высыпаются из шкафа под лестницей, где спит Гарри'
+        ],
+        correct: 0,
+        explanation: 'Как только дядя Вернон радостно заявляет, что «в воскресенье почта не ходит», дом начинает трястись, и из камина вырывается целый вихрь писем.'
+      },
+      {
+        id: 2,
+        film: '1',
+        question: 'Что именно пила тёмная фигура в Запретном лесу, когда на неё наткнулся Гарри (до того как его спас кентавр Флоренц)?',
+        options: [
+          'Кровь убитого единорога',
+          'Слёзы феникса',
+          'Яд гигантского паука',
+          'Воду из зачарованного родника'
+        ],
+        correct: 0,
+        explanation: 'Квиррелл (одержимый Волан-де-Мортом) убивал единорогов и пил их кровь, чтобы поддерживать жизнь, несмотря на проклятие.'
+      },
+      {
+        id: 3,
+        film: '1',
+        question: 'Из-за какого инцидента на самом первом уроке полётов мадам Трюк Гарри Поттер неожиданно попадает в команду Гриффиндора по квиддичу?',
+        options: [
+          'Погнался на метле за Малфоем, который украл Напоминалку Невилла, и поймал её у окна Макгонагалл',
+          'Случайно взлетел выше всех и поймал золотой снитч во дворе',
+          'Спас Невилла, когда тот потерял управление метлой и падал с башни',
+          'Обогнал на метле старших учеников на спор с близнецами Уизли'
+        ],
+        correct: 0,
+        explanation: 'Макгонагалл увидела, как Гарри виртуозно поймал стеклянный шар Невилла прямо в пике перед её окном, и сразу привела его к капитану Оливеру Вуду.'
+      },
+      {
+        id: 4,
+        film: '1',
+        question: 'Как именно Гарри, Рон и Гермиона усыпляют трёхголового пса Пушка, когда спускаются в запретный коридор за Философским камнем?',
+        options: [
+          'Никак — в комнате уже стоит зачарованная арфа, которая играет сама по себе (пока не замолкает)',
+          'Гарри играет на деревянной флейте, которую ему подарил Хагрид',
+          'Гермиона накладывает на пса сонные чары «Сомнус»',
+          'Рон бросает ему заколдованную кость с усыпляющим зельем'
+        ],
+        correct: 0,
+        explanation: 'Когда троица заходит в комнату, Пушок уже спит под музыку волшебной арфы (её оставил Квиррелл). Как только арфа замолкает, пёс просыпается.'
+      },
+      {
+        id: 5,
+        film: '1',
+        question: 'Почему профессор Квиррелл не может просто вырвать Философский камень у Гарри и погибает от прикосновения к нему?',
+        options: [
+          'В коже Гарри осталась древняя защита любви его матери, от которой Квиррелл рассыпается в прах',
+          'Камень сам обжигает любого, кто пытается забрать его со злым умыслом',
+          'Гарри успевает прочитать защитное заклинание, которому его научил Дамблдор',
+          'Дух Волан-де-Морта сам сжигает Квиррелла за провал'
+        ],
+        correct: 0,
+        explanation: 'Дамблдор объясняет в больничном крыле: Лили Поттер умерла, спасая сына, и оставила на нём защиту любви — прикоснуться к Гарри для слуги зла оказалось смертельно.'
+      },
+
+      // --- ФИЛЬМ 2: ТАЙНАЯ КОМНАТА (5) ---
+      {
+        id: 6,
+        film: '2',
+        question: 'Как именно Добби пытается не пустить Гарри обратно в Хогвартс в начале «Тайной комнаты», из-за чего Гарри и Рон вынуждены лететь на машине?',
+        options: [
+          'Закрывает магический проход на платформу 9¾, превратив его в твёрдую стену',
+          'Крадёт билеты на поезд и сжигает их у них на глазах',
+          'Ломает ось у машины мистера Уизли по дороге на вокзал',
+          'Прячет их чемоданы и сов в чужом вагоне'
+        ],
+        correct: 0,
+        explanation: 'Гарри и Рон с разбегу врезаются с тележками в кирпичную колонну, потому что Добби запечатал барьер между 9-й и 10-й платформами.'
+      },
+      {
+        id: 7,
+        film: '2',
+        question: 'Какую сцену из прошлого видит Гарри, когда открывает дневник Тома Реддла и проваливается в его воспоминание?',
+        options: [
+          'Юный Том Реддл обвиняет Хагрида (и его паука Арагога) в открытии Тайной комнаты 50 лет назад',
+          'Молодой Дамблдор отказывает Тому Реддлу в должности преподавателя',
+          'Слизерин строит Тайную комнату под туалетом для девочек',
+          'Том Реддл находит змею Василиска в Запретном лесу'
+        ],
+        correct: 0,
+        explanation: 'В чёрно-белом воспоминании Том Реддл ловит Хагрида с ящиком, где сидит Арагог, и добивается его исключения из школы.'
+      },
+      {
+        id: 8,
+        film: '2',
+        question: 'Почему Златопуст Локонс теряет память в Тайной комнате, хотя пытался стереть её Гарри и Рону?',
+        options: [
+          'Он колдует сломанной, замотанной скотчем палочкой Рона, и заклинание бьёт в него самого',
+          'Гарри успевает поставить щит «Протего», и заклинание рикошетит от стены',
+          'Фоукс сбивает его с ног в момент произнесения заклинания',
+          'Рон выбивает палочку у него из рук, и та взрывается'
+        ],
+        correct: 0,
+        explanation: 'Локонс выхватил сломанную палочку Рона (которую тот чинил магловским скотчем), и заклинание «Забвение» сработало в обратную сторону.'
+      },
+      {
+        id: 9,
+        film: '2',
+        question: 'Что именно приносит феникс Фоукс Гарри в Тайную комнату, чтобы помочь ему в бою с Василиском?',
+        options: [
+          'Распределяющую шляпу (из которой Гарри вытаскивает меч Гриффиндора)',
+          'Волшебную палочку Альбуса Дамблдора',
+          'Сразу готовое противоядие от укуса Василиска',
+          'Зеркало, чтобы Василиск увидел сам себя'
+        ],
+        correct: 0,
+        explanation: 'Фоукс сначала выклёвывает Василиску глаза, а из принесённой им Распределяющей шляпы Гарри достаёт меч Годрика Гриффиндора.'
+      },
+      {
+        id: 10,
+        film: '2',
+        question: 'Какой трюк придумывает Гарри в конце «Тайной комнаты», чтобы заставить Люциуса Малфоя освободить Добби?',
+        options: [
+          'Прячет свой носок внутрь дневника Тома Реддла, а Люциус по брезгливости швыряет его прямо Добби',
+          'Дарит Добби свой старый свитер и просит Люциуса подтвердить подарок',
+          'Подбрасывает мантию-невидимку в карман Добби на глазах у Малфоя',
+          'Заставляет Люциуса подписать пергамент об увольнении под угрозой разоблачения'
+        ],
+        correct: 0,
+        explanation: 'Люциус выхватывает из дневника носок и с отвращением отбрасывает его в сторону, а Добби ловит носок — тем самым получив одежду от хозяина.'
+      },
+
+      // --- ФИЛЬМ 3: УЗНИК АЗКАБАНА (5) ---
+      {
+        id: 11,
+        film: '3',
+        question: 'После ссоры с кем Гарри в ярости сбегает из дома Дурслей в начале «Узника Азкабана», нечаянно применив магию?',
+        options: [
+          'С тётушкой Мардж (он надувает её как воздушный шар за оскорбления родителей)',
+          'С дядей Верноном (он превращает его усы в змей)',
+          'С Дадли (он запирает его в чулане под лестницей)',
+          'С соседкой миссис Фигг'
+        ],
+        correct: 0,
+        explanation: 'Когда сестра Вернона, тётушка Мардж, начинает оскорблять погибших родителей Гарри, он теряет контроль и надувает её, после чего улетает на «Ночном рыцаре».'
+      },
+      {
+        id: 12,
+        film: '3',
+        question: 'Какую главную правду о предательстве Поттеров раскрывают Сириус Блэк и Римус Люпин в Визжащей хижине?',
+        options: [
+          'Именно Питер Петтигрю (крыса Короста) выдал их Волан-де-Морту, отрезал себе палец и подставил Сириуса',
+          'Сириус действительно проболтался под пытками, но раскаялся',
+          'Поттеров выдал Северус Снейп, подслушав разговор в пабе',
+          'Джеймс Поттер сам ошибся с заклинанием защиты дома'
+        ],
+        correct: 0,
+        explanation: 'Хранителем тайны в последний момент сделали Питера Петтигрю — он предал друзей, инсценировал свою гибель и 12 лет прятался в виде крысы в семье Уизли.'
+      },
+      {
+        id: 13,
+        film: '3',
+        question: 'Почему профессор Люпин в ночь полнолуния в «Узнике Азкабана» внезапно теряет рассудок и превращается в опасного оборотня?',
+        options: [
+          'Он в спешке забыл выпить своё зелье (Волчье противоядие), оставив его в кабинете',
+          'Снейп нарочно сварил ему некачественное зелье',
+          'На него подействовало заклинание Питера Петтигрю',
+          'Дементоры высосали из него действие зелья'
+        ],
+        correct: 0,
+        explanation: 'В начале вечера Люпин увидел на Карте Мародёров, что друзья в опасности, и выбежал из замка, забыв выпить кубок с Волчьим противоядием.'
+      },
+      {
+        id: 14,
+        film: '3',
+        question: 'Кто на самом деле вызывает ослепительного серебряного оленя-Патронуса на берегу озера и отгоняет дементоров от Гарри и Сириуса?',
+        options: [
+          'Сам Гарри из будущего, вернувшийся назад с помощью Маховика времени',
+          'Альбус Дамблдор, наблюдавший с башни',
+          'Отец Гарри (Джеймс Поттер) в виде духа',
+          'Римус Люпин до превращения в оборотня'
+        ],
+        correct: 0,
+        explanation: 'В первый раз Гарри кажется, что он видел своего отца, но, вернувшись во времени с Гермионой, он понимает, что это был он сам.'
+      },
+      {
+        id: 15,
+        film: '3',
+        question: 'Как именно Гарри и Гермиона организуют побег Сириуса Блэка из башни в конце «Узника Азкабана»?',
+        options: [
+          'Выпускают его из камеры и усаживают верхом на спасённого гиппогрифа Клювокрыла',
+          'Отдают ему мантию-невидимку, и он спускается по лестницам',
+          'Дают ему метлу «Молния», и он улетает в окно',
+          'Превращают его в пса и выводят через тайный ход в «Сладкое королевство»'
+        ],
+        correct: 0,
+        explanation: 'Сначала они спасают Клювокрыла от казни, а затем взрывают дверь камеры Сириуса и отправляют его в небо на гиппогрифе.'
+      },
+
+      // --- ФИЛЬМ 4: КУБОК ОГНЯ (5) ---
+      {
+        id: 16,
+        film: '4',
+        question: 'Что именно узнаёт Гарри, когда по совету Седрика открывает золотое яйцо под водой в ванной старост?',
+        options: [
+          'Слышит песню русалок: нужно за один час вернуть со дна озера то, что у него забрали',
+          'Видит карту подводных пещер, где спрятан портключ',
+          'Яйцо раскрывает заклинание, позволяющее дышать под водой',
+          'Внутри оказывается записка от Грюма с указанием на жабросли'
+        ],
+        correct: 0,
+        explanation: 'В воздухе яйцо только визжит, а под водой поёт голосами русалок, предупреждая, что на дне озера держат самого дорогого для чемпиона человека.'
+      },
+      {
+        id: 17,
+        film: '4',
+        question: 'Почему Гарри во втором испытании («Чёрное озеро») получает высокие баллы за благородство, хотя приплывает к финишу последним?',
+        options: [
+          'Он отказался уплывать без младшей сестры Флёр (Габриэль) и спас её вместе с Роном',
+          'Он помог Виктору Краму отбиться от русалок',
+          'Он отдал свой пузырь-шлем Седрику Диггори',
+          'Он остался на дне, чтобы освободить всех четверых заложников'
+        ],
+        correct: 0,
+        explanation: 'Флёр выбыла из испытания, и Гарри не смог оставить её маленькую сестру Габриэль на дне, вытащив сразу двоих.'
+      },
+      {
+        id: 18,
+        film: '4',
+        question: 'Кого и зачем Барти Крауч-младший держит запертым в своём огромном сундуке на дне ямы весь учебный год в «Кубке огня»?',
+        options: [
+          'Настоящего Аластора «Грозного Глаза» Грюма — чтобы постоянно брать его волосы для Оборотного зелья',
+          'Своего отца Барти Крауча-старшего, чтобы тот не выдал заговор',
+          'Риту Скитер, узнавшую о возвращении Волан-де-Морта',
+          'Каркарова, который пытался сбежать из Хогвартса'
+        ],
+        correct: 0,
+        explanation: 'Для Оборотного зелья нужен свежий материал живого человека, поэтому настоящий Грюм просидел весь год на дне волшебного сундука.'
+      },
+      {
+        id: 19,
+        film: '4',
+        question: 'Какие три компонента бросает Питер Петтигрю в котёл на кладбище для ритуала возрождения тела Волан-де-Морта?',
+        options: [
+          'Кость отца, плоть слуги (свою руку) и кровь врага (Гарри)',
+          'Прах матери, кровь единорога и яд Нагайны',
+          'Кость предка, слезу феникса и волос Гарри',
+          'Сердце дракона, плоть врага и кровь Пожирателя Смерти'
+        ],
+        correct: 0,
+        explanation: 'Хвост произносит древнее заклинание, бросая в котёл кость Тома Реддла-старшего, собственную отрубленную кисть и кровь Гарри Поттера.'
+      },
+      {
+        id: 20,
+        film: '4',
+        question: 'Почему в финале третьего испытания («Лабиринт») на кладбище попадает не один Гарри, а они с Седриком вдвоём?',
+        options: [
+          'Они решили схватиться за Кубок одновременно, чтобы разделить победу за Хогвартс',
+          'Седрик выбил Кубок у Гарри, но сам упал на него вместе с ним',
+          'Гарри хотел уступить победу, а Седрик потянул его за руку к Кубку',
+          'Их обоих затянул в центр лабиринта Крауч-младший'
+        ],
+        correct: 0,
+        explanation: 'Сначала Гарри спас Седрика, затем Седрик уступил Кубок, но в итоге они договорились взять его вдвоём на счёт «три» — и Кубок оказался Порталом.'
+      },
+
+      // --- ФИЛЬМ 5: ОРДЕН ФЕНИКСА (5) ---
+      {
+        id: 21,
+        film: '5',
+        question: 'За какое именно нарушение магии Министерство устраивает суд над Гарри в начале «Ордена Феникса»?',
+        options: [
+          'Он вызвал Патронуса в присутствии магла (Дадли), спасаясь от двух дементоров',
+          'Он заколдовал тётушку Мардж без предупреждения',
+          'Он взорвал почтовый ящик соседа заклинанием «Бомбарда»',
+          'Он применил «Экспеллиармус» против Арабеллы Фигг'
+        ],
+        correct: 0,
+        explanation: 'На Гарри и Дадли в подземном переходе напали два дементора, и Гарри пришлось применить «Экспекто Патронум» за пределами школы.'
+      },
+      {
+        id: 22,
+        film: '5',
+        question: 'Кто в фильме «Орден Феникса» случайно находит для Отряда Дамблдора Выручай-комнату?',
+        options: [
+          'Невилл Долгопупс',
+          'Домовой эльф Добби',
+          'Полумна Лавгуд',
+          'Фред и Джордж Уизли'
+        ],
+        correct: 0,
+        explanation: 'В фильме именно Невилл идёт по коридору, думая о месте для тайных тренировок, и перед ним внезапно открывается дверь в Выручай-комнату.'
+      },
+      {
+        id: 23,
+        film: '5',
+        question: 'Из-за чего резко обрываются уроки Окклюменции, которые Северус Снейп даёт Гарри в «Ордене Феникса»?',
+        options: [
+          'Гарри в отсутствие Снейпа заглядывает в Омут памяти и видит, как его отец Джеймс издевался над юным Снейпом',
+          'Гарри случайно применяет «Сектумсемпру» против Снейпа',
+          'Амбридж врывается в кабинет и запрещает индивидуальные занятия',
+          'Снейп сам проникает в разум Гарри и видит тайные собрания Отряда Дамблдора'
+        ],
+        correct: 0,
+        explanation: 'Оставшись один в кабинете, Гарри ныряет в Омут памяти, и разъярённый Снейп вытаскивает его наружу, навсегда прекращая обучение.'
+      },
+      {
+        id: 24,
+        film: '5',
+        question: 'Какую ложную ловушку Волан-де-Морт транслирует в голову Гарри, чтобы выманить его в Министерство магии?',
+        options: [
+          'Видение, что Сириуса Блэка пытают в Зале пророчеств в Отделе тайн',
+          'Ложное письмо от Дамблдора с просьбой забрать пророчество',
+          'Видение, что Рона и Джинни похитили Пожиратели Смерти',
+          'Ощущение, что на площади Гриммо напали на весь Орден Феникса'
+        ],
+        correct: 0,
+        explanation: 'Волан-де-Морт воспользовался связью их разумов и показал Гарри иллюзию пытки Сириуса, чтобы Гарри сам снял с полки пророчество.'
+      },
+      {
+        id: 25,
+        film: '5',
+        question: 'Как именно погибает Сириус Блэк в финальной схватке в Отделе тайн в «Ордене Феникса»?',
+        options: [
+          'В него попадает заклятие Беллатрисы Лестрейндж, и он падает в таинственную каменную Арку (завесу)',
+          'Люциус Малфой поражает его проклятием в спину, пока он прикрывает Гарри',
+          'Он закрывает Гарри собой от заклинания самого Волан-де-Морта',
+          'На него обрушивается стеллаж со стеклянными шарами пророчеств'
+        ],
+        correct: 0,
+        explanation: 'Беллатриса попадает в Сириуса, и тот на глазах у Гарри беззвучно исчезает за колышущейся завесой в каменной Арке.'
+      },
+
+      // --- ФИЛЬМ 6: ПРИНЦ-ПОЛУКРОВКА (5) ---
+      {
+        id: 26,
+        film: '6',
+        question: 'Какую Непреложную клятву даёт Северус Снейп Нарциссе Малфой в присутствии Беллатрисы в начале «Принца-полукровки»?',
+        options: [
+          'Защищать Драко и выполнить за него задание Тёмного Лорда, если Драко не справится',
+          'Никогда не выдавать местонахождение особняка Малфоев',
+          'Обучать Драко тёмным искусствам и помочь ему сбежать из Хогвартса',
+          'Передать Драко Бузинную палочку после смерти Дамблдора'
+        ],
+        correct: 0,
+        explanation: 'Нарцисса боится за сына, и Снейп клянётся защитить Драко и сам убить Дамблдора, если у юноши не хватит сил.'
+      },
+      {
+        id: 27,
+        film: '6',
+        question: 'Зачем Дамблдор берёт Гарри с собой к Горацию Слизнорту в самом начале шестого фильма?',
+        options: [
+          'Использовать Гарри как «приманку», чтобы уговорить Слизнорта вернуться преподавать в Хогвартс (и позже вытянуть у него воспоминание)',
+          'Чтобы Слизнорт научил Гарри варить Феликс Фелицис',
+          'Чтобы спрятать Слизнорта от Пожирателей Смерти на площади Гриммо',
+          'Чтобы проверить, не стал ли Слизнорт сам новым крестражем'
+        ],
+        correct: 0,
+        explanation: 'Слизнорт обожает коллекционировать знаменитых учеников — увидев Гарри Поттера, он не может устоять и соглашается вернуться в школу.'
+      },
+      {
+        id: 28,
+        film: '6',
+        question: 'Что именно Драко Малфой тайно чинит весь учебный год в Выручай-комнате, чтобы впустить Пожирателей Смерти в Хогвартс?',
+        options: [
+          'Исчезательный шкаф (связанный со шкафом-близнецом в магазине «Горбин и Бэркес»)',
+          'Старинное зеркало-портал в кабинете Амбридж',
+          'Заброшенный камин летучего пороха в подземельях',
+          'Потайной тоннель под Гремучей ивой'
+        ],
+        correct: 0,
+        explanation: 'Драко тестировал шкаф на яблоке и на птичке, пока не добился, чтобы через него смогли пройти Беллатриса, Сивый и другие Пожиратели.'
+      },
+      {
+        id: 29,
+        film: '6',
+        question: 'Что обнаруживают Гарри и Дамблдор, когда выпивают всё зелье из чаши на острове в пещере и достают медальон Слизерина?',
+        options: [
+          'Медальон оказывается подделкой с запиской от таинственного «Р.А.Б.», который уже украл настоящий крестраж',
+          'Внутри медальона лежит карта к следующему крестражу',
+          'Медальон пустой, потому что его уже уничтожил Сириус',
+          'Это ловушка Волан-де-Морта, которая тут же обрушивает пещеру'
+        ],
+        correct: 0,
+        explanation: 'Уже в Хогвартсе (и позже в 7-м фильме) Гарри находит в медальоне записку с инициалами Р.А.Б. — Регулуса Арктуруса Блэка.'
+      },
+      {
+        id: 30,
+        film: '6',
+        question: 'Почему именно Драко Малфой (а не Волан-де-Морт) неожиданно стал истинным хозяином Бузинной палочки в финале «Принца-полукровки»?',
+        options: [
+          'На Астрономической башне Драко первым разоружил Дамблдора заклинанием «Экспеллиармус» до прихода Снейпа',
+          'Драко украл палочку из гробницы Дамблдора сразу после его гибели',
+          'Дамблдор сам передал палочку Драко в знак прощения',
+          'Снейп отдал право владения палочкой Драко по Непреложной клятве'
+        ],
+        correct: 0,
+        explanation: 'Дамблдор успел обездвижить Гарри и остался без защиты — Драко выбил у него Бузинную палочку, тем самым победив её прежнего владельца.'
+      },
+
+      // --- ФИЛЬМ 7: ДАРЫ СМЕРТИ — ЧАСТЬ 1 (5) ---
+      {
+        id: 31,
+        film: '7',
+        question: 'Что именно делает Гермиона со своими родителями-маглами в самой первой сцене «Даров Смерти: Часть 1»?',
+        options: [
+          'Стирает им память о своём существовании заклинанием «Обливиэйт», чтобы защитить их от Пожирателей',
+          'Прячет их в подвале штаб-квартиры Ордена Феникса',
+          'Отдаёт им фальшивые паспорта и провожает в аэропорт сама',
+          'Превращает их дом в неприступную крепость защитными чарами'
+        ],
+        correct: 0,
+        explanation: 'Гермиона со слезами стирает себя со всех семейных фотографий и из памяти родителей, чтобы они уехали в Австралию и ничего не знали о войне.'
+      },
+      {
+        id: 32,
+        film: '7',
+        question: 'По какой ошибке Пожиратели Смерти вычисляют настоящего Гарри среди «Семи Поттеров» в ночном небе?',
+        options: [
+          'Гарри применил «Экспеллиармус» вместо смертельных или оглушающих заклинаний (плюс в фильме его пыталась защитить Букля)',
+          'Гарри единственный забыл надеть очки перед полётом',
+          'Только у настоящего Гарри под глазом светился шрам',
+          'Хагрид громко крикнул его настоящее имя во время погони'
+        ],
+        correct: 0,
+        explanation: 'Люпин потом отчитывает Гарри: «Экспеллиармус» стал его визитной карточкой, по которой Пожиратели сразу поняли, где настоящий Поттер.'
+      },
+      {
+        id: 33,
+        film: '7',
+        question: 'Что именно доводит Рона до срыва и заставляет его бросить Гарри и Гермиону посреди поисков крестражей в лесу?',
+        options: [
+          'Тёмная магия медальона Слизерина на его шее, которая усиливает злость, ревность и страх за семью',
+          'Он случайно узнаёт, что Гарри и Гермиона скрывают от него местонахождение Бузинной палочки',
+          'Его пугает встреча с егерями в палатке',
+          'Он получает тайное письмо от матери с просьбой вернуться в «Нору»'
+        ],
+        correct: 0,
+        explanation: 'Крестраж отравляет мысли того, кто его носит: как только Рон снимает медальон и трансгрессирует, он почти сразу жалеет об этом, но не может найти обратный путь.'
+      },
+      {
+        id: 34,
+        film: '7',
+        question: 'Как Рон Уизли умудряется найти Гарри и Гермиону в глухом лесу и успевает спасти Гарри из ледяного озера?',
+        options: [
+          'Его привёл Делюминатор, завещанный Дамблдором — из него вылетел светящийся шар, когда о Роне заговорили',
+          'Он выследил их по карте Мародёров, которую стащил у Гарри',
+          'Ему подсказала дорогу патронус-лань Северуса Снейпа',
+          'Он случайно наткнулся на их палатку, убегая от егерей'
+        ],
+        correct: 0,
+        explanation: 'Когда Гермиона произнесла имя Рона, Делюминатор щёлкнул, и синий огонёк перенёс Рона прямо к озеру, где он вытащил Гарри и разрубил медальон мечом.'
+      },
+      {
+        id: 35,
+        film: '7',
+        question: 'Как именно Добби спасает пленников из поместья Малфоев, когда Беллатриса держит кинжал у горла Гермионы?',
+        options: [
+          'Откручивает и роняет огромную хрустальную люстру прямо на Беллатрису',
+          'Выключает свет во всём особняке и незаметно уводит их в подвал',
+          'Приводит с собой отряд кентавров и Хагрида',
+          'Использует палочку Люциуса, чтобы оглушить всех Пожирателей сразу'
+        ],
+        correct: 0,
+        explanation: 'Добби откручивает цепь массивной люстры над залом — она рушится прямо перед Беллатрисой, давая героям секунду для побега с эльфом.'
+      },
+
+      // --- ФИЛЬМ 8: ДАРЫ СМЕРТИ — ЧАСТЬ 2 (5) ---
+      {
+        id: 36,
+        film: '8',
+        question: 'Где именно хранилась чаша Пенелопы Пуффендуй, которую Гарри, Рон и Гермиона похищают в начале «Даров Смерти: Часть 2»?',
+        options: [
+          'В глубоком сейфе Беллатрисы Лестрейндж в банке «Гринготтс»',
+          'В Выручай-комнате под грудой старых учебников',
+          'В подвале поместья Малфоев под охраной Нагайны',
+          'В хижине, где раньше жил Том Реддл-старший'
+        ],
+        correct: 0,
+        explanation: 'Гермиона принимает облик Беллатрисы под Оборотным зельем, чтобы Крюкохват провёл их в её фамильный сейф, где сокровища обжигают и бесконечно размножаются от прикосновения.'
+      },
+      {
+        id: 37,
+        film: '8',
+        question: 'Кто подсказывает Гарри, где искать потерянную диадему Кандиды Когтевран в финале саги?',
+        options: [
+          'Призрак Серая Дама (Елена Когтевран)',
+          'Профессор Флитвик (декан Когтеврана)',
+          'Полумна Лавгуд, вспомнившая рассказ отца',
+          'Кровавый Барон в подземельях замка'
+        ],
+        correct: 0,
+        explanation: 'Елена Когтевран (дочь основательницы) рассказывает Гарри, что спрятала диадему в месте, где всё спрятано — то есть в Выручай-комнате (там же её и нашёл Том Реддл).'
+      },
+      {
+        id: 38,
+        film: '8',
+        question: 'Какую самую страшную тайну о самом себе Гарри узнаёт из предсмертных воспоминаний Северуса Снейпа в Омуте памяти?',
+        options: [
+          'Что внутри самого Гарри живёт осколок души Волан-де-Морта, и Гарри должен умереть от его руки, чтобы Тёмного Лорда можно было победить',
+          'Что Снейп на самом деле является крёстным отцом Гарри',
+          'Что Дамблдор сам попросил Волан-де-Морта напасть на Годрикову впадину',
+          'Что меч Гриффиндора на самом деле поддельный'
+        ],
+        correct: 0,
+        explanation: 'Из разговора Снейпа и Дамблдора Гарри понимает: он — седьмой, случайный крестраж, и Дамблдор растил его как «свинью на убой» ради окончательной победы.'
+      },
+      {
+        id: 39,
+        film: '8',
+        question: 'Почему заклинание «Авада Кедавра» Волан-де-Морта в Запретном лесу убивает крестраж внутри Гарри, но не убивает самого Гарри?',
+        options: [
+          'Волан-де-Морт сам хранит в своих венах кровь Гарри (взятую в 4-м фильме), тем самым удерживая в нём защиту его матери',
+          'Гарри успел в последний момент шепнуть «Протего»',
+          'Бузинная палочка отказалась стрелять на полную мощность',
+          'Гарри спас Воскрешающий камень, который он сжимал в руке'
+        ],
+        correct: 0,
+        explanation: 'На призрачном вокзале Кингс-Кросс Дамблдор объясняет: пока Волан-де-Морт живёт с кровью Гарри внутри себя, жертва Лили не даёт Гарри умереть.'
+      },
+      {
+        id: 40,
+        film: '8',
+        question: 'Почему в финальной дуэли в Большом зале Бузинная палочка не убивает Гарри, а отражает заклинание обратно в Волан-де-Морта?',
+        options: [
+          'Палочка слушалась Гарри, так как он победил Драко Малфоя — предыдущего хозяина, который разоружил Дамблдора',
+          'Палочка изначально принадлежала роду Поттеров через мантию-невидимку',
+          'Волан-де-Морт неправильно произнёс заклинание без носа',
+          'Снейп перед смертью успел проклясть Бузинную палочку'
+        ],
+        correct: 0,
+        explanation: 'Волан-де-Морт напрасно убил Снейпа — палочка принадлежала Драко, а Гарри вырвал палочку у Драко в поместье Малфоев, став истинным повелителем Бузинной палочки.'
+      }
+    ];
+
+    const MODES = [
+      { id: 'marathon', title: 'Весь сюжет (40)', desc: 'Все 8 фильмов по 5 вопросов', count: 40 },
+      { id: 'express', title: 'Экспресс-тест (15)', desc: '15 случайных вопросов по сюжету', count: 15 },
+      { id: 'sprint', title: 'Быстрый блиц (10)', desc: '10 вопросов для проверки памяти', count: 10 }
+    ];
+
+    // =========================================================
+    // 3. STATE & SOUND ENGINE
+    // =========================================================
+    const state = {
+      view: 'start',
+      mode: 'marathon',
+      filmFilter: 'all',
+      timerEnabled: false,
+      muted: false,
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      felixLeft: 2,
+      answeredCurrent: false,
+      eliminatedIndices: [],
+      answersLog: [],
+      timerInterval: null,
+      timeLeft: 30,
+      reviewFilter: 'all',
+      archiveShowAll: false,
+      lastRoastIndex: -1
+    };
+
+    let audioCtx = null;
+    function playTone(type) {
+      if (state.muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        if (type === 'correct') {
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.08, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.26);
+          });
+        } else if (type === 'wrong') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(135, now + 0.25);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.29);
+        } else if (type === 'felix') {
+          [659.25, 880].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.06, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.24);
+          });
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    // =========================================================
+    // 4. HELPERS & RENDERING
+    // =========================================================
+    const el = (id) => document.getElementById(id);
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getNextRoast() {
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * WRONG_ROASTS.length);
+      } while (idx === state.lastRoastIndex && WRONG_ROASTS.length > 1);
+      state.lastRoastIndex = idx;
+      return WRONG_ROASTS[idx];
+    }
+
+    function prepareQuestion(q) {
+      const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correct }));
+      const shuffled = shuffle(indexed);
+      return {
+        ...q,
+        shuffledOptions: shuffled.map(o => o.text),
+        correctShuffledIndex: shuffled.findIndex(o => o.isCorrect)
+      };
+    }
+
+    function setView(viewName) {
+      state.view = viewName;
+      ['viewStart', 'viewQuiz', 'viewResults', 'viewArchive'].forEach(v => el(v).classList.add('hidden'));
+      if (viewName === 'start') el('viewStart').classList.remove('hidden');
+      if (viewName === 'quiz') el('viewQuiz').classList.remove('hidden');
+      if (viewName === 'results') el('viewResults').classList.remove('hidden');
+      if (viewName === 'archive') el('viewArchive').classList.remove('hidden');
+
+      const isArchive = viewName === 'archive';
+      el('navQuizBtn').className = isArchive
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#33221d] text-[#eadbc0] border border-amber-500/30 hover:bg-[#432d26] transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#f4ebd9] text-[#4d0c11] shadow transition';
+      el('navArchiveBtn').className = !isArchive
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#33221d] text-[#eadbc0] border border-amber-500/30 hover:bg-[#432d26] transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#f4ebd9] text-[#4d0c11] shadow transition';
+    }
+
+    function loadBestRecord() {
+      try {
+        const raw = localStorage.getItem('hp_story_quiz_best');
+        if (raw) {
+          const data = JSON.parse(raw);
+          el('bestRecordText').textContent = `${data.score}/${data.total} (${data.percent}%)`;
+          el('bestRecordBox').classList.remove('hidden');
+        } else {
+          el('bestRecordBox').classList.add('hidden');
+        }
+      } catch (e) {}
+    }
+
+    function saveBestRecord(score, total, percent) {
+      try {
+        const prevRaw = localStorage.getItem('hp_story_quiz_best');
+        const prev = prevRaw ? JSON.parse(prevRaw) : null;
+        if (!prev || percent > prev.percent || (percent === prev.percent && score > prev.score)) {
+          localStorage.setItem('hp_story_quiz_best', JSON.stringify({ score, total, percent }));
+        }
+      } catch (e) {}
+    }
+
+    function renderModes() {
+      const grid = el('modeGrid');
+      grid.innerHTML = '';
+      MODES.forEach(m => {
+        const active = state.mode === m.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-3.5 rounded-xl border text-left transition ${
+          active
+            ? 'border-[#6e141a] bg-[#6e141a]/10 text-[#241914] shadow-sm'
+            : 'border-[#d7c39c] bg-[#fffdf7] text-[#4d392d] hover:border-[#6e141a]/60'
+        }`;
+        btn.innerHTML = `
+          <div class="font-bold text-sm mb-0.5">${m.title}</div>
+          <div class="text-xs text-[#6a5243]">${m.desc}</div>
+        `;
+        btn.addEventListener('click', () => {
+          state.mode = m.id;
+          renderModes();
+        });
+        grid.appendChild(btn);
+      });
+      loadBestRecord();
+    }
+
+    // =========================================================
+    // 5. QUIZ FLOW
+    // =========================================================
+    function startQuiz() {
+      stopTimer();
+      let pool = [...QUESTIONS];
+      if (state.filmFilter !== 'all') {
+        pool = pool.filter(q => q.film === state.filmFilter);
+      }
+      pool = shuffle(pool);
+      if (state.mode === 'express' && pool.length > 15) pool = pool.slice(0, 15);
+      if (state.mode === 'sprint' && pool.length > 10) pool = pool.slice(0, 10);
+
+      state.questions = pool.map(prepareQuestion);
+      state.currentIndex = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.maxStreak = 0;
+      state.felixLeft = 2;
+      state.answersLog = [];
+      state.reviewFilter = 'all';
+
+      setView('quiz');
+      renderQuestion();
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (!state.timerEnabled) {
+        el('timerContainer').classList.add('hidden');
+        return;
+      }
+      el('timerContainer').classList.remove('hidden');
+      state.timeLeft = 30;
+      updateTimerUI();
+
+      state.timerInterval = setInterval(() => {
+        state.timeLeft -= 1;
+        updateTimerUI();
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          if (!state.answeredCurrent) handleAnswer(-1, true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      el('timerSeconds').textContent = `${Math.max(0, state.timeLeft)}с`;
+      const pct = Math.max(0, (state.timeLeft / 30) * 100);
+      const bar = el('timerBar');
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full transition-all duration-200 ${
+        state.timeLeft <= 7 ? 'bg-[#9e1b24]' : state.timeLeft <= 15 ? 'bg-[#c98b2c]' : 'bg-[#174936]'
+      }`;
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.currentIndex];
+      const total = state.questions.length;
+      state.answeredCurrent = false;
+      state.eliminatedIndices = [];
+
+      el('qProgressText').textContent = `Вопрос ${state.currentIndex + 1} из ${total}`;
+      el('qFilmBadge').textContent = FILM_LABELS[q.film];
+      el('qScoreText').textContent = `Баллы: ${state.score}`;
+
+      if (state.streak >= 2) {
+        el('qStreakBadge').textContent = `🔥 Серия: ${state.streak}`;
+        el('qStreakBadge').classList.remove('hidden');
+      } else {
+        el('qStreakBadge').classList.add('hidden');
+      }
+
+      el('qProgressBar').style.width = `${(state.currentIndex / total) * 100}%`;
+      el('qText').textContent = q.question;
+
+      el('felixCount').textContent = state.felixLeft;
+      el('felixBtn').disabled = state.felixLeft <= 0;
+
+      el('feedbackBox').classList.add('hidden');
+      el('wrongRoastBanner').classList.add('hidden');
+      el('nextQuestionBtn').classList.add('hidden');
+      el('nextQuestionBtn').textContent = state.currentIndex === total - 1 ? 'Показать результаты →' : 'Следующий вопрос →';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const container = el('optionsContainer');
+      container.innerHTML = '';
+
+      q.shuffledOptions.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-card w-full text-left p-3.5 sm:p-4 rounded-xl text-sm sm:text-base flex items-start gap-3';
+        btn.innerHTML = `
+          <span class="shrink-0 w-7 h-7 rounded-lg bg-[#efe3cb] border border-[#c8ab77] flex items-center justify-center text-xs font-bold text-[#6e141a] mt-0.5">${letters[idx]}</span>
+          <span class="leading-snug font-medium">${optText}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswer(idx, false));
+        container.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function useFelix() {
+      if (state.answeredCurrent || state.felixLeft <= 0) return;
+      const q = state.questions[state.currentIndex];
+      const wrongIndices = [0, 1, 2, 3].filter(
+        i => i !== q.correctShuffledIndex && !state.eliminatedIndices.includes(i)
+      );
+      if (wrongIndices.length < 2) return;
+
+      const toRemove = shuffle(wrongIndices).slice(0, 2);
+      state.eliminatedIndices.push(...toRemove);
+      state.felixLeft -= 1;
+      el('felixCount').textContent = state.felixLeft;
+      el('felixBtn').disabled = true;
+
+      const buttons = el('optionsContainer').querySelectorAll('button');
+      toRemove.forEach(idx => {
+        const b = buttons[idx];
+        if (b) {
+          b.disabled = true;
+          b.classList.add('opacity-30', 'line-through');
+        }
+      });
+      playTone('felix');
+    }
+
+    function handleAnswer(selectedIdx, isTimeout) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+      stopTimer();
+      el('felixBtn').disabled = true;
+
+      const q = state.questions[state.currentIndex];
+      const isCorrect = selectedIdx === q.correctShuffledIndex;
+
+      if (isCorrect) {
+        state.score += 1;
+        state.streak += 1;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+        playTone('correct');
+      } else {
+        state.streak = 0;
+        playTone('wrong');
+      }
+
+      el('qScoreText').textContent = `Баллы: ${state.score}`;
+      el('qProgressBar').style.width = `${((state.currentIndex + 1) / state.questions.length) * 100}%`;
+
+      const buttons = el('optionsContainer').querySelectorAll('button');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correctShuffledIndex) {
+          btn.style.backgroundColor = '#e3f4ec';
+          btn.style.borderColor = '#174936';
+          btn.style.color = '#0f3325';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.style.backgroundColor = '#fbe7e8';
+          btn.style.borderColor = '#8c1d24';
+          btn.style.color = '#5c1015';
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      const fb = el('feedbackBox');
+      const roastBanner = el('wrongRoastBanner');
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.style.backgroundColor = '#edf7f2';
+        fb.style.borderColor = '#174936';
+        el('feedbackTitle').innerHTML = `<span class="text-[#174936]">✨ Верно! Сюжет знаешь отлично!</span>`;
+        roastBanner.classList.add('hidden');
+      } else {
+        fb.style.backgroundColor = '#fdf0f0';
+        fb.style.borderColor = '#8c1d24';
+        el('feedbackTitle').innerHTML = isTimeout
+          ? `<span class="text-[#8c1d24]">⌛ Время вышло!</span>`
+          : `<span class="text-[#8c1d24]">✖ Неправильно!</span>`;
+        roastBanner.textContent = `😬 ${getNextRoast()}`;
+        roastBanner.classList.remove('hidden');
+      }
+      el('feedbackText').textContent = q.explanation;
+
+      state.answersLog.push({
+        question: q,
+        selectedText: selectedIdx >= 0 ? q.shuffledOptions[selectedIdx] : 'Время вышло',
+        correctText: q.shuffledOptions[q.correctShuffledIndex],
+        isCorrect
+      });
+
+      el('nextQuestionBtn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex + 1 < state.questions.length) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    // =========================================================
+    // 6. RESULTS & ARCHIVE
+    // =========================================================
+    function getRank(pct) {
+      if (pct < 15) {
+        return {
+          title: 'Заблудившийся магл',
+          desc: 'Вы, скорее всего, не смотрели ни один фильм и просто отвечали наугад. Срочно пересматривать всю сагу с первой части!'
+        };
+      }
+      if (pct < 35) {
+        return {
+          title: 'Зритель вполглаза',
+          desc: 'Похоже, фильмы шли где-то на фоне, пока вы сидели в телефоне. Сюжетные детали пока ускользают.'
+        };
+      }
+      if (pct < 55) {
+        return {
+          title: 'Первокурсник на пересдаче',
+          desc: 'Основу истории вы помните, но в сложных поворотах и причинах событий ещё путаетесь.'
+        };
+      }
+      if (pct < 75) {
+        return {
+          title: 'Крепкий знаток Хогвартса',
+          desc: 'Вы хорошо помните сюжет всех восьми фильмов и уверенно ориентируетесь в том, кто, зачем и что сделал.'
+        };
+      }
+      if (pct < 90) {
+        return {
+          title: 'Хранитель тайн Ордена',
+          desc: 'Отличная сюжетная память! Вы помните даже хитросплетения с крестражами, клятвами и переломными сценами.'
+        };
+      }
+      return {
+        title: 'Магистр Хроник Хогвартса',
+        desc: 'Вы знаете сюжет каждого из восьми фильмов от первой до последней минуты без единого пробела!'
+      };
+    }
+
+    function showResults() {
+      stopTimer();
+      setView('results');
+
+      const total = state.questions.length;
+      const pct = total > 0 ? Math.round((state.score / total) * 100) : 0;
+
+      if (state.mode === 'marathon' && state.filmFilter === 'all') {
+        saveBestRecord(state.score, total, pct);
+      }
+
+      const rank = getRank(pct);
+      el('resultRankTitle').textContent = rank.title;
+      el('resultRankDesc').textContent = rank.desc;
+      el('resScoreBig').textContent = `${state.score}/${total}`;
+      el('resPercent').textContent = `${pct}%`;
+      el('resMaxStreak').textContent = state.maxStreak;
+
+      const filmGrid = el('filmBreakdownGrid');
+      filmGrid.innerHTML = '';
+      Object.keys(FILM_LABELS).forEach(filmKey => {
+        const logs = state.answersLog.filter(a => a.question.film === filmKey);
+        if (!logs.length) return;
+        const ok = logs.filter(a => a.isCorrect).length;
+        const fPct = Math.round((ok / logs.length) * 100);
+        const card = document.createElement('div');
+        card.className = 'rounded-xl bg-[#fffdf7] border border-[#d7c39c] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs';
+        card.innerHTML = `
+          <span class="text-[#4d392d] font-medium truncate">${FILM_LABELS[filmKey]}</span>
+          <span class="font-bold shrink-0 ${fPct === 100 ? 'text-[#174936]' : fPct >= 50 ? 'text-[#9c6b21]' : 'text-[#8c1d24]'}">${ok}/${logs.length}</span>
+        `;
+        filmGrid.appendChild(card);
+      });
+
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      const list = el('reviewList');
+      list.innerHTML = '';
+      const items = state.reviewFilter === 'wrong'
+        ? state.answersLog.filter(a => !a.isCorrect)
+        : state.answersLog;
+
+      if (!items.length) {
+        list.innerHTML = `<div class="text-sm text-[#174936] font-semibold py-4 text-center">✨ Ошибок нет — блестящий результат!</div>`;
+        return;
+      }
+
+      items.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'rounded-xl p-4 border text-sm bg-[#fffdf7]';
+        div.style.borderColor = item.isCorrect ? '#174936' : '#8c1d24';
+        div.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 text-xs">
+            <span class="text-[#9c6b21] font-semibold">${FILM_LABELS[item.question.film]}</span>
+            <span class="${item.isCorrect ? 'text-[#174936]' : 'text-[#8c1d24]'} font-bold">
+              ${item.isCorrect ? '✓ Верно' : '✗ Ошибка'}
+            </span>
+          </div>
+          <div class="font-bold text-[#241914] mb-2">${i + 1}. ${item.question.question}</div>
+          ${!item.isCorrect ? `<div class="text-xs text-[#8c1d24] mb-1">Ваш ответ: ${item.selectedText}</div>` : ''}
+          <div class="text-xs text-[#174936] font-bold mb-1.5">Правильный ответ: ${item.correctText}</div>
+          <div class="text-xs text-[#4d392d] leading-relaxed">${item.question.explanation}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function renderArchive() {
+      const search = el('archiveSearch').value.trim().toLowerCase();
+      const film = el('archiveFilmFilter').value;
+
+      const filtered = QUESTIONS.filter(q => {
+        if (film !== 'all' && q.film !== film) return false;
+        if (search) {
+          const hay = `${q.question} ${q.options[q.correct]} ${q.explanation}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      const list = el('archiveList');
+      list.innerHTML = '';
+      if (!filtered.length) {
+        list.innerHTML = `<div class="text-sm text-[#5c4638] text-center py-8">Ничего не найдено.</div>`;
+        return;
+      }
+
+      filtered.forEach(q => {
+        const card = document.createElement('div');
+        card.className = 'rounded-xl bg-[#fffdf7] border border-[#d7c39c] p-4';
+        card.innerHTML = `
+          <div class="text-xs font-semibold text-[#174936] mb-1.5">${FILM_LABELS[q.film]}</div>
+          <div class="text-sm sm:text-base font-bold text-[#241914] mb-2.5">${q.question}</div>
+          <button type="button" class="toggle-ans-btn text-xs text-[#6e141a] font-semibold underline mb-2">
+            ${state.archiveShowAll ? 'Скрыть ответ' : 'Показать ответ'}
+          </button>
+          <div class="ans-body ${state.archiveShowAll ? '' : 'hidden'} mt-2 pt-2.5 border-t border-[#e5d4b3] space-y-1.5 text-xs sm:text-sm">
+            <div class="text-[#174936] font-bold">Ответ: ${q.options[q.correct]}</div>
+            <div class="text-[#4d392d] leading-relaxed">${q.explanation}</div>
+          </div>
+        `;
+        const btn = card.querySelector('.toggle-ans-btn');
+        const body = card.querySelector('.ans-body');
+        btn.addEventListener('click', () => {
+          const isHidden = body.classList.toggle('hidden');
+          btn.textContent = isHidden ? 'Показать ответ' : 'Скрыть ответ';
+        });
+        list.appendChild(card);
+      });
+    }
+
+    // =========================================================
+    // 7. INIT & EVENTS
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderModes();
+      renderArchive();
+
+      el('navQuizBtn').addEventListener('click', () => {
+        stopTimer();
+        setView('start');
+      });
+
+      el('navArchiveBtn').addEventListener('click', () => {
+        stopTimer();
+        setView('archive');
+        renderArchive();
+      });
+
+      el('muteBtn').addEventListener('click', () => {
+        state.muted = !state.muted;
+        el('muteIcon').textContent = state.muted ? '🔇' : '🔊';
+      });
+
+      el('filmFilterSelect').addEventListener('change', (e) => {
+        state.filmFilter = e.target.value;
+      });
+
+      el('timerToggleBtn').addEventListener('click', () => {
+        state.timerEnabled = !state.timerEnabled;
+        el('timerToggleLabel').textContent = state.timerEnabled ? '30 сек на вопрос' : 'Без таймера';
+        el('timerBadge').textContent = state.timerEnabled ? 'ВКЛ' : 'ВЫКЛ';
+        el('timerBadge').className = state.timerEnabled
+          ? 'text-xs px-2 py-0.5 rounded bg-[#6e141a] text-[#fdf6e7] font-semibold'
+          : 'text-xs px-2 py-0.5 rounded bg-[#e5d4b3] text-[#4d392d] font-semibold';
+      });
+
+      el('startQuizBtn').addEventListener('click', startQuiz);
+      el('felixBtn').addEventListener('click', useFelix);
+      el('nextQuestionBtn').addEventListener('click', nextQuestion);
+      el('quitQuizBtn').addEventListener('click', () => {
+        stopTimer();
+        setView('start');
+      });
+
+      el('retryQuizBtn').addEventListener('click', startQuiz);
+      el('backToMenuBtn').addEventListener('click', () => setView('start'));
+
+      el('filterAllReviewBtn').addEventListener('click', () => {
+        state.reviewFilter = 'all';
+        el('filterAllReviewBtn').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#6e141a] text-[#fdf6e7]';
+        el('filterWrongReviewBtn').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#fffdf7] border border-[#c8ab77] text-[#4d392d] hover:border-[#6e141a]';
+        renderReviewList();
+      });
+
+      el('filterWrongReviewBtn').addEventListener('click', () => {
+        state.reviewFilter = 'wrong';
+        el('filterWrongReviewBtn').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#6e141a] text-[#fdf6e7]';
+        el('filterAllReviewBtn').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#fffdf7] border border-[#c8ab77] text-[#4d392d] hover:border-[#6e141a]';
+        renderReviewList();
+      });
+
+      el('clearRecordBtn').addEventListener('click', () => {
+        try { localStorage.removeItem('hp_story_quiz_best'); } catch (e) {}
+        loadBestRecord();
+      });
+
+      el('archiveSearch').addEventListener('input', renderArchive);
+      el('archiveFilmFilter').addEventListener('change', renderArchive);
+      el('toggleAllAnswersBtn').addEventListener('click', () => {
+        state.archiveShowAll = !state.archiveShowAll;
+        el('toggleAllAnswersBtn').textContent = state.archiveShowAll ? 'Скрыть все ответы' : 'Показать все ответы';
+        renderArchive();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (state.view !== 'quiz') return;
+        if (!state.answeredCurrent && ['1', '2', '3', '4'].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          if (!state.eliminatedIndices.includes(idx)) handleAnswer(idx, false);
+        } else if (state.answeredCurrent && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          nextQuestion();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
